@@ -1,0 +1,115 @@
+name: Release
+
+# Publishes a GitHub release when the @version of the userscript changes in src/Sketchfab-ripper.user.js
+on:
+  push:
+    branches: [main]
+    paths:
+      - src/Sketchfab-ripper.user.js
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      # Source code with full history for the release notes
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # Version from the userscript header
+      - name: Read version
+        id: version
+        run: |
+          VERSION=$(grep -oP '^// @version\s+\K\S+' src/Sketchfab-ripper.user.js | tr -d '\r')
+          if [ -z "$VERSION" ]; then
+            echo "::error::Could not read @version from src/Sketchfab-ripper.user.js"
+            exit 1
+          fi
+          echo "name=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
+
+      # Skip when this version was already released
+      - name: Check existing release
+        id: existing
+        run: |
+          if gh release view "${{ steps.version.outputs.tag }}" > /dev/null 2>&1; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+            echo "Release ${{ steps.version.outputs.tag }} already exists, nothing to do."
+          else
+            echo "found=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Syntax of the script and the panel translations must be valid before a release
+      - name: Check the script
+        if: steps.existing.outputs.found == 'false'
+        run: |
+          node --check src/Sketchfab-ripper.user.js
+          python3 tools/i18n/check_strings.py
+
+      # Copy of the script that updates itself from the newest release
+      - name: Build release file
+        if: steps.existing.outputs.found == 'false'
+        run: |
+          mkdir -p dist
+          bash tools/release/add-update-urls.sh src/Sketchfab-ripper.user.js dist/Sketchfab-ripper.user.js
+          ls -l dist
+
+      # Release notes from the commits since the previous release
+      - name: Build release notes
+        if: steps.existing.outputs.found == 'false'
+        run: |
+          TAG="${{ steps.version.outputs.tag }}"
+          PREV=$(git tag --list 'v*' --sort=-v:refname | head -n 1)
+          if [ -n "$PREV" ]; then
+            SHAS=$(git log "$PREV..HEAD" --format=%H)
+          else
+            SHAS=$(git log -n 10 --format=%H)
+          fi
+
+          {
+            echo "### How to install"
+            echo "Open **Sketchfab-ripper.user.js** below with Tampermonkey or Violentmonkey and click Install. The script updates itself from the newest release."
+            echo
+            echo "### What's changed"
+            if [ -z "$SHAS" ]; then
+              echo "- No new commits since $PREV."
+            fi
+            for SHA in $SHAS; do
+              MESSAGE=$(git show -s --format=%B "$SHA")
+              TITLE=$(echo "$MESSAGE" | head -n 1 | sed 's/ ([^()]*)$//')
+              DESCRIPTION=$(echo "$MESSAGE" | sed -n '2p')
+              echo "- $TITLE (\`${SHA:0:7}\`)"
+              if [ -n "$DESCRIPTION" ]; then
+                echo "  $DESCRIPTION"
+              fi
+            done
+            if [ -n "$PREV" ]; then
+              echo
+              echo "**Full changelog**: https://github.com/${{ github.repository }}/compare/$PREV...$TAG"
+            fi
+          } > notes.md
+          cat notes.md
+
+      # Release with the userscript and the notes
+      - name: Publish release
+        if: steps.existing.outputs.found == 'false'
+        run: |
+          TAG="${{ steps.version.outputs.tag }}"
+          gh release create "$TAG" dist/Sketchfab-ripper.user.js \
+            --target "${{ github.sha }}" \
+            --title "ZK Sketchfab Ripper $TAG" \
+            --notes-file notes.md \
+            --latest
