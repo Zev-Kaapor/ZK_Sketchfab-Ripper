@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ZK Sketchfab Ripper
 // @namespace    https://github.com/Zev-Kaapor/ZK_Sketchfab-Ripper
-// @version      0.1.1
+// @version      0.1.2
 // @description  Download Sketchfab models as GLB or FBX: skeleton, recorded animation clips, PBR textures, vertex colours, morph targets
 // @name:pl         ZK Sketchfab Ripper
 // @description:pl  Pobieraj modele ze Sketchfab jako GLB lub FBX: szkielet, nagrane klipy animacji, tekstury PBR, kolory wierzchołków, klucze kształtu
