@@ -11,9 +11,9 @@ Read the summary first. The sections after it record what was found about the vi
 4. Export (`downloadGLB`): download textures that have no protection key, wait for the rest, merge metallic-roughness and opacity images, then `_downloadGLBSync` builds the glTF:
    - geometry: all triangle primitives merged into one triangle list, strips and fans converted, bridging slivers dropped,
    - materials: textures by channel, flat values from the material model for channels without a real image (colour atlas counts as no image), opacity merged into base colour alpha,
-   - skins: the real bone hierarchy when the rig can be read, otherwise one flat joint per palette entry under `skel_root_<mesh>` (identity inverse bind matrices). Flat joints with shear get a helper parent (SVD: helper = T*U*S, joint = V^T),
+   - skins: the real bone hierarchy when the rig can be read, otherwise one flat joint per palette entry under `<mesh> skeleton` (identity inverse bind matrices). Flat joints with shear get a helper parent (SVD: helper = T*U*S, joint = V^T),
    - animation: per clip, per joint T/R/S channels (helper and joint for sheared joints), hold keys for show/hide-by-scale switches,
-   - optional passes on the finished glTF: split into loose parts, then centre at origin,
+   - optional passes on the finished glTF: drop hidden skinned parts, split into loose parts, then centre at origin,
    - unused textures pruned, file names made ASCII-safe, GLB (or FBX) plus textures zipped.
 
 ### Rules that came out of testing
@@ -200,8 +200,25 @@ at insertion time (hook `appendChild`/`insertBefore`) instead of removing it aft
 - allmodel empty: wrong bundle, see 14. Check with
   `performance.getEntriesByType('resource').filter(e => e.name.includes('2b5a23')).length`.
 - Joints fly apart: the quaternion hemisphere fix (section 6) is missing.
-- Model on its side: YUP must be on scene_root only, once, and skel_root must hold W_mesh.
+- Model on its side: YUP must be on scene_root only, once, and the skeleton root (`<mesh> skeleton`) must hold W_mesh.
 - Joints at the origin: W_mesh was not read from the mesh node.
 - Model too small or large in Blender: units are often cm, set Export scale (0.01).
 - Only the first animation plays in Blender: look in the NLA editor for a
   track overriding the action. Check the GLB in a glTF viewer first.
+- Big spheres on the bones in Blender: the importer draws a sphere shape on every bone
+  and keeps the shapes in the `glTF_not_exported` collection. The official Sketchfab GLB does the same.
+  Turn on "Disable Bone Shape" in the import options (tested with Blender 5.3.1).
+
+### 20. Skinned models: bounds and hidden parts
+- A skinned mesh is placed by its joints, not by its node, and the viewer moves its vertices per bone.
+  The bounds of one joint are not the bounds of the mesh: a mesh can be big through one joint and a speck through the others.
+  `skinnedBounds` applies the exact glTF skinning (sum of weight * joint world * inverse bind) at the rest pose.
+  `centreScene` and `dropHiddenSkins` use it. Never measure a skinned mesh from its raw vertices or from one joint.
+- Models with spare outfits and hairs keep every variant in the scene and hide the unused ones by shrinking them.
+  A hidden variant is drawn about 100 times smaller than its original size, a visible one is not.
+  `dropHiddenSkins` compares each mesh's skinned size with its raw size, and drops the ones under 1% of the biggest ratio
+  (`HIDDEN_SKIN_RATIO`) with their skeleton, skin and clips. Size alone is not enough: eyes and earrings are small too.
+  It never drops every mesh. Setting `DROP_HIDDEN_SKINS` turns it off.
+- Each skinned mesh has its own skeleton root, named `<mesh> skeleton`, because the skeleton to world matrix differs per mesh.
+  The skeletons are not merged: their scales differ (0.0079 and 0.79 in one model) and the official Sketchfab GLB also keeps them apart.
+- Blender gives a skeleton with one bone a very long bone (1 to 10 units). It is only the bone display.

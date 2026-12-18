@@ -144,6 +144,9 @@
         // True: each Sketchfab annotation becomes an empty node (title as name, text and camera view in extras)
         EXPORT_ANNOTATIONS: false,
 
+        // True: skinned meshes the viewer shows shrunk (spare outfits and hairs) are left out with their skeletons
+        DROP_HIDDEN_SKINS: true,
+
         // True: the viewer's mesh pieces are joined again and split into one mesh per connected part
         SPLIT_LOOSE_PARTS: false,
 
@@ -293,6 +296,8 @@
             set_split_tip: 'On: mesh pieces that the viewer cut apart are joined again, and every connected part becomes its own object (for example each tooth of a dental model). Animated meshes are left as they are. Off: the meshes are exported as the viewer holds them.',
             set_centre: 'Centre at origin:',
             set_centre_tip: 'On: the model is moved so its centre is at the origin and its lowest point is at height 0 (models often sit far from the origin in Sketchfab\'s scene). Off: the model keeps its position from the viewer.',
+            set_hidden: 'Drop hidden parts:',
+            set_hidden_tip: 'On: skinned meshes that the viewer keeps shrunk to a speck (spare outfits and hairs) are left out with their skeletons, so only the visible character is exported. Off: every skinned mesh is exported.',
             set_vcolor: 'Vertex color sRGB>linear:',
             set_vcolor_tip: 'On: converts vertex colors to linear color, as glTF requires. The colors then look as in the viewer. Off: writes the colors unchanged.',
             set_flat_mr: 'Flat metal/rough from viewer:',
@@ -393,6 +398,8 @@
             set_split_tip: 'Włączone: kawałki siatki pocięte przez przeglądarkę są łączone z powrotem, a każda połączona część staje się osobnym obiektem (np. każdy ząb modelu stomatologicznego). Animowane siatki zostają bez zmian. Wyłączone: siatki są eksportowane tak, jak trzyma je przeglądarka.',
             set_centre: 'Wyśrodkuj w początku układu:',
             set_centre_tip: 'Włączone: model jest przesuwany tak, aby jego środek był w początku układu, a najniższy punkt na wysokości 0 (modele często stoją daleko od początku układu w scenie Sketchfab). Wyłączone: model zachowuje pozycję z przeglądarki.',
+            set_hidden: 'Pomiń ukryte części:',
+            set_hidden_tip: 'Włączone: siatki ze szkieletem, które przeglądarka trzyma zmniejszone do punktu (zapasowe stroje i fryzury), są pomijane razem ze swoimi szkieletami, więc eksportowana jest tylko widoczna postać. Wyłączone: eksportowane są wszystkie siatki ze szkieletem.',
             set_vcolor: 'Kolory wierzchołków sRGB>liniowe:',
             set_vcolor_tip: 'Włączone: zamienia kolory wierzchołków na liniowe, jak wymaga glTF. Kolory wyglądają wtedy tak jak w podglądzie 3D. Wyłączone: zapisuje kolory bez zmian.',
             set_flat_mr: 'Metaliczność/szorstkość z podglądu:',
@@ -493,6 +500,8 @@
             set_split_tip: 'Вкл.: куски сетки, разрезанные просмотрщиком, снова соединяются, и каждая связная часть становится отдельным объектом (например, каждый зуб стоматологической модели). Анимированные сетки не меняются. Выкл.: сетки экспортируются так, как их хранит просмотрщик.',
             set_centre: 'Центрировать в начале координат:',
             set_centre_tip: 'Вкл.: модель сдвигается так, чтобы её центр был в начале координат, а самая нижняя точка на высоте 0 (в сцене Sketchfab модели часто стоят далеко от начала координат). Выкл.: модель сохраняет позицию из просмотрщика.',
+            set_hidden: 'Пропускать скрытые части:',
+            set_hidden_tip: 'Вкл.: сетки со скелетом, которые просмотрщик держит сжатыми до точки (запасные наряды и причёски), пропускаются вместе со своими скелетами, поэтому экспортируется только видимый персонаж. Выкл.: экспортируются все сетки со скелетом.',
             set_vcolor: 'Цвета вершин sRGB>линейные:',
             set_vcolor_tip: 'Вкл.: переводит цвета вершин в линейные, как требует glTF. Тогда цвета выглядят как в 3D-просмотре. Выкл.: записывает цвета без изменений.',
             set_flat_mr: 'Металличность/шероховатость из 3D-просмотра:',
@@ -593,6 +602,8 @@
             set_split_tip: 'オン: ビューアーが分割したメッシュの断片を結合し直し、つながった部分ごとに別のオブジェクトにします（例: 歯科モデルの歯 1 本ずつ）。アニメーションするメッシュはそのままです。オフ: ビューアーが持つままのメッシュを出力します。',
             set_centre: '原点に中央揃え:',
             set_centre_tip: 'オン: モデルの中心が原点に、最も低い点が高さ 0 に来るように移動します（Sketchfab のシーンではモデルが原点から離れていることがよくあります）。オフ: ビューアーでの位置のままです。',
+            set_hidden: '非表示のパーツを除外:',
+            set_hidden_tip: 'オン: ビューアーが点のサイズまで縮めて持っているスキン付きメッシュ（予備の衣装や髪型）を、スケルトンごと除外し、見えているキャラクターだけを出力します。オフ: スキン付きメッシュをすべて出力します。',
             set_vcolor: '頂点カラー sRGB>リニア:',
             set_vcolor_tip: 'オン: glTF の仕様どおり頂点カラーをリニアに変換します。色が3Dビューアーと同じに見えます。オフ: 色をそのまま書き出します。',
             set_flat_mr: '3Dビューアーのメタリック/ラフネス:',
@@ -693,6 +704,8 @@
             set_split_tip: '켜짐: 뷰어가 잘라 놓은 메시 조각을 다시 합치고, 연결된 부분마다 별도의 오브젝트로 만듭니다(예: 치아 모델의 치아 하나하나). 애니메이션 메시는 그대로 둡니다. 꺼짐: 뷰어가 가진 그대로 메시를 내보냅니다.',
             set_centre: '원점에 중앙 맞춤:',
             set_centre_tip: '켜짐: 모델의 중심이 원점에, 가장 낮은 점이 높이 0에 오도록 모델을 옮깁니다(Sketchfab 장면에서는 모델이 원점에서 멀리 있는 경우가 많습니다). 꺼짐: 뷰어에서의 위치를 그대로 유지합니다.',
+            set_hidden: '숨겨진 부분 제외:',
+            set_hidden_tip: '켜짐: 뷰어가 점 크기로 줄여 둔 스킨 메시(여분의 의상과 머리 모양)를 스켈레톤과 함께 제외하여 보이는 캐릭터만 내보냅니다. 꺼짐: 모든 스킨 메시를 내보냅니다.',
             set_vcolor: '버텍스 컬러 sRGB>선형:',
             set_vcolor_tip: '켜짐: glTF 규칙대로 버텍스 컬러를 선형으로 바꿉니다. 그러면 색이 3D 뷰어와 같아 보입니다. 꺼짐: 색을 그대로 씁니다.',
             set_flat_mr: '3D 뷰어의 메탈릭/러프니스:',
@@ -793,6 +806,8 @@
             set_split_tip: 'Activado: los trozos de malla que el visor cortó se vuelven a unir y cada parte conectada pasa a ser su propio objeto (por ejemplo, cada diente de un modelo dental). Las mallas animadas no se tocan. Desactivado: las mallas se exportan tal como las tiene el visor.',
             set_centre: 'Centrar en el origen:',
             set_centre_tip: 'Activado: el modelo se mueve para que su centro quede en el origen y su punto más bajo a altura 0 (en la escena de Sketchfab los modelos suelen estar lejos del origen). Desactivado: el modelo conserva su posición del visor.',
+            set_hidden: 'Quitar partes ocultas:',
+            set_hidden_tip: 'Activado: las mallas con esqueleto que el visor mantiene reducidas a un punto (trajes y peinados de repuesto) se dejan fuera junto con sus esqueletos, y solo se exporta el personaje visible. Desactivado: se exportan todas las mallas con esqueleto.',
             set_vcolor: 'Color de vértices sRGB>lineal:',
             set_vcolor_tip: 'Activado: convierte los colores de vértice a lineales, como exige glTF. Así los colores se ven como en el visor 3D. Desactivado: escribe los colores sin cambios.',
             set_flat_mr: 'Metálico/rugosidad del visor:',
@@ -893,6 +908,8 @@
             set_split_tip: 'Ligado: os pedaços de malha que o visualizador cortou são unidos de novo, e cada parte conectada vira um objeto próprio (por exemplo, cada dente de um modelo dentário). Malhas animadas ficam como estão. Desligado: as malhas são exportadas como o visualizador as guarda.',
             set_centre: 'Centralizar na origem:',
             set_centre_tip: 'Ligado: o modelo é movido para que o centro fique na origem e o ponto mais baixo na altura 0 (na cena do Sketchfab os modelos costumam ficar longe da origem). Desligado: o modelo mantém a posição do visualizador.',
+            set_hidden: 'Remover partes ocultas:',
+            set_hidden_tip: 'Ligado: as malhas com esqueleto que o visualizador mantém encolhidas a um ponto (roupas e cabelos reserva) ficam de fora com os seus esqueletos, e só o personagem visível é exportado. Desligado: todas as malhas com esqueleto são exportadas.',
             set_vcolor: 'Cor de vértice sRGB>linear:',
             set_vcolor_tip: 'Ligado: converte as cores de vértice para linear, como o glTF exige. As cores ficam como no visualizador 3D. Desligado: grava as cores sem mudança.',
             set_flat_mr: 'Metálico/rugosidade do visualizador:',
@@ -993,6 +1010,8 @@
             set_split_tip: 'An: Netzstücke, die der Viewer zerschnitten hat, werden wieder verbunden, und jedes zusammenhängende Teil wird ein eigenes Objekt (zum Beispiel jeder Zahn eines Zahnmodells). Animierte Netze bleiben unverändert. Aus: Die Netze werden so exportiert, wie der Viewer sie hält.',
             set_centre: 'Im Ursprung zentrieren:',
             set_centre_tip: 'An: Das Modell wird so verschoben, dass seine Mitte im Ursprung und sein tiefster Punkt auf Höhe 0 liegt (in der Sketchfab-Szene liegen Modelle oft weit vom Ursprung entfernt). Aus: Das Modell behält seine Position aus dem Viewer.',
+            set_hidden: 'Versteckte Teile weglassen:',
+            set_hidden_tip: 'An: Netze mit Skelett, die der Viewer auf einen Punkt geschrumpft hält (Ersatzkleidung und Frisuren), werden samt ihren Skeletten weggelassen, sodass nur die sichtbare Figur exportiert wird. Aus: Alle Netze mit Skelett werden exportiert.',
             set_vcolor: 'Vertexfarben sRGB>linear:',
             set_vcolor_tip: 'An: wandelt Vertexfarben in lineare Farben um, wie glTF es verlangt. Die Farben sehen dann aus wie in der 3D-Ansicht. Aus: schreibt die Farben unverändert.',
             set_flat_mr: 'Metallic/Roughness aus der 3D-Ansicht:',
@@ -1093,6 +1112,8 @@
             set_split_tip: 'Activé : les morceaux de maillage que la visionneuse a découpés sont réunis, et chaque partie connectée devient un objet à part (par exemple chaque dent d\'un modèle dentaire). Les maillages animés ne changent pas. Désactivé : les maillages sont exportés tels que la visionneuse les garde.',
             set_centre: 'Centrer sur l\'origine :',
             set_centre_tip: 'Activé : le modèle est déplacé pour que son centre soit à l\'origine et son point le plus bas à la hauteur 0 (dans la scène Sketchfab, les modèles sont souvent loin de l\'origine). Désactivé : le modèle garde sa position de la visionneuse.',
+            set_hidden: 'Retirer les parties cachées :',
+            set_hidden_tip: 'Activé : les maillages avec squelette que la visionneuse garde réduits à un point (tenues et coiffures de rechange) sont laissés de côté avec leurs squelettes, et seul le personnage visible est exporté. Désactivé : tous les maillages avec squelette sont exportés.',
             set_vcolor: 'Couleurs de sommets sRGB>linéaire :',
             set_vcolor_tip: 'Activé : convertit les couleurs de sommets en couleurs linéaires, comme glTF l’exige. Les couleurs ressemblent alors à celles de la visionneuse 3D. Désactivé : écrit les couleurs sans changement.',
             set_flat_mr: 'Métal/rugosité de la visionneuse :',
@@ -1193,6 +1214,8 @@
             set_split_tip: "开：查看器切开的网格碎片会重新拼合，每个相连的部分成为单独的对象（例如牙齿模型中的每颗牙）。动画网格保持不变。关：按查看器中的原样导出网格。",
             set_centre: "居中到原点：",
             set_centre_tip: "开：移动模型，使其中心位于原点、最低点位于高度 0（在 Sketchfab 场景中模型常常离原点很远）。关：保持模型在查看器中的位置。",
+            set_hidden: "排除隐藏部件：",
+            set_hidden_tip: "开：查看器缩成一个点的带骨骼网格（备用服装和发型）会连同其骨架一起排除，只导出可见的角色。关：导出所有带骨骼的网格。",
             set_vcolor: "顶点颜色 sRGB>线性：",
             set_vcolor_tip: "开：按 glTF 要求将顶点颜色转换为线性颜色。颜色随后会与 3D 查看器中一致。关：颜色保持不变写入。",
             set_flat_mr: "使用 3D 查看器的金属度/粗糙度：",
@@ -3860,6 +3883,104 @@
         gltf.nodes = nodes;
     }
 
+    // Skinned meshes: bounds with the skin applied, and the removal of the parts the viewer hides by shrinking them
+
+    // A skinned mesh drawn this many times smaller than its original size, next to the others, counts as hidden by the viewer
+    const HIDDEN_SKIN_RATIO = 0.01;
+
+    // Node -> world matrix of the scene at the rest pose
+    function restWorldMatrices(gltf) {
+        const nodes = gltf.nodes, W = {};
+        const localOf = (n) => n.matrix || composeTRS({
+            translation: n.translation || [0, 0, 0], rotation: n.rotation || [0, 0, 0, 1], scale: n.scale || [1, 1, 1] });
+        const visit = (ni, parentW, depth) => {
+            const n = nodes[ni];
+            if (!n || depth > 256 || W[ni]) return;
+            W[ni] = mulMat4(parentW, localOf(n));
+            (n.children || []).forEach((c) => visit(c, W[ni], depth + 1));
+        };
+        gltf.scenes[gltf.scene || 0].nodes.forEach((r) => visit(r, identityMat4(), 0));
+        return W;
+    }
+
+    // World bounds of a skinned mesh node at the rest pose with the exact glTF skinning, null when it has no skin data
+    function skinnedBounds(gltf, bin, W, ni) {
+        const n = gltf.nodes[ni], sk = gltf.skins && gltf.skins[n.skin];
+        if (!sk || sk.inverseBindMatrices === undefined) return null;
+        const ibm = readAccessor(gltf, bin, sk.inverseBindMatrices);
+        const jm = sk.joints.map((j, k) => (W[j] ? mulMat4(W[j], Array.from(ibm.subarray(k * 16, k * 16 + 16))) : null));
+        const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+        gltf.meshes[n.mesh].primitives.forEach((pr) => {
+            const at = pr.attributes;
+            if (at.POSITION === undefined || at.JOINTS_0 === undefined || at.WEIGHTS_0 === undefined) return;
+            const pos = readAccessor(gltf, bin, at.POSITION), jt = readAccessor(gltf, bin, at.JOINTS_0), wt = readAccessor(gltf, bin, at.WEIGHTS_0);
+            const wa = gltf.accessors[at.WEIGHTS_0];
+            const wk = wa.normalized ? 1 / (wa.componentType === 5121 ? 255 : 65535) : 1;
+            const m = new Array(16);
+            for (let v = 0; v < pos.length / 3; v++) {
+                m.fill(0);
+                for (let k = 0; k < 4; k++) {
+                    const w = wt[v * 4 + k] * wk, jx = jm[jt[v * 4 + k]];
+                    if (!w || !jx) continue;
+                    for (let q = 0; q < 16; q++) m[q] += w * jx[q];
+                }
+                const x = pos[v * 3], y = pos[v * 3 + 1], z = pos[v * 3 + 2];
+                for (let r = 0; r < 3; r++) {
+                    const p = m[r] * x + m[4 + r] * y + m[8 + r] * z + m[12 + r];
+                    if (p < lo[r]) lo[r] = p;
+                    if (p > hi[r]) hi[r] = p;
+                }
+            }
+        });
+        return isFinite(lo[0]) ? { lo, hi } : null;
+    }
+
+    // Removes the skinned meshes the viewer hides by shrinking them (spare outfits and hairs), with their skeletons and clips
+    function dropHiddenSkins(gltf, bin) {
+        const nodes = gltf.nodes;
+        if (!gltf.skins || !gltf.skins.length) return bin;
+        const W = restWorldMatrices(gltf), parts = [];
+        let maxR = 0;
+        nodes.forEach((n, ni) => {
+            if (n.skin === undefined || n.mesh === undefined) return;
+            const sk = gltf.skins[n.skin], b = skinnedBounds(gltf, bin, W, ni);
+            const raw = gltf.meshes[n.mesh].primitives.map((pr) => gltf.accessors[pr.attributes.POSITION]);
+            if (!b || sk.skeleton === undefined || raw.some((a) => !a || !a.min || !a.max)) return;
+            const diag = (lo, hi) => Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]);
+            const rawLo = [0, 1, 2].map((k) => Math.min(...raw.map((a) => a.min[k]))), rawHi = [0, 1, 2].map((k) => Math.max(...raw.map((a) => a.max[k])));
+            const rawDiag = diag(rawLo, rawHi), ratio = rawDiag > 0 ? diag(b.lo, b.hi) / rawDiag : 0;
+            parts.push({ ni, ratio, skin: n.skin });
+            if (ratio > maxR) maxR = ratio;
+        });
+        const hidden = parts.filter((p) => p.ratio < maxR * HIDDEN_SKIN_RATIO);
+        if (!hidden.length || hidden.length === parts.length) return bin;
+
+        // The mesh node and every node under the skeleton root go away, together with their skin and the channels that move them
+        const drop = new Set(), dropSkin = new Set();
+        const collect = (ni) => { drop.add(ni); (nodes[ni].children || []).forEach(collect); };
+        hidden.forEach((p) => { drop.add(p.ni); dropSkin.add(p.skin); collect(gltf.skins[p.skin].skeleton); });
+        const names = hidden.map((p) => nodes[p.ni].name);
+        const skinMap = {}, skins = [];
+        gltf.skins.forEach((sk, i) => { if (!dropSkin.has(i)) { skinMap[i] = skins.length; skins.push(sk); } });
+        nodes.forEach((n) => { if (n.skin !== undefined && skinMap[n.skin] !== undefined) n.skin = skinMap[n.skin]; });
+        gltf.skins = skins;
+        const anims = [];
+        (gltf.animations || []).forEach((an) => {
+            const keep = an.channels.filter((ch) => !drop.has(ch.target.node)), used = [], remap = {};
+            keep.forEach((ch) => { if (remap[ch.sampler] === undefined) { remap[ch.sampler] = used.length; used.push(an.samplers[ch.sampler]); } });
+            if (!keep.length) return;
+            an.channels = keep.map((ch) => Object.assign({}, ch, { sampler: remap[ch.sampler] }));
+            an.samplers = used;
+            anims.push(an);
+        });
+        if (gltf.animations) gltf.animations = anims;
+        if (gltf.animations && !gltf.animations.length) delete gltf.animations;
+        if (!skins.length) delete gltf.skins;
+        dropGltfNodes(gltf, drop);
+        log(`hidden parts: dropped ${hidden.length} skinned mesh(es) the viewer shows shrunk, with their skeletons: ${names.join(', ')}`);
+        return compactGltf(gltf, bin, [], gltf.bufferViews.length);
+    }
+
     // Joins the mesh pieces cut by the viewer and writes one mesh per connected part
     function splitLooseParts(gltf, bin) {
         const nodes = gltf.nodes, meshes = gltf.meshes || [];
@@ -4065,17 +4186,11 @@
         };
         visit(rootIdx, identityMat4(), 0);
 
-        // A skinned mesh is placed by its skeleton, not by its node, so it is measured with the bind pose of its first joint
+        // A skinned mesh is placed by its skeleton, not by its node, so it is measured with the skin applied at the rest pose
         skinnedNodes.forEach((ni) => {
-            const sk = gltf.skins && gltf.skins[nodes[ni].skin], ia = sk && accs[sk.inverseBindMatrices];
-            let m = W[ni];
-            if (sk && W[sk.joints[0]] && ia && ia.bufferView !== undefined) {
-                const bv = gltf.bufferViews[ia.bufferView], dv = new DataView(bin.buffer, bin.byteOffset, bin.byteLength);
-                const base = (bv.byteOffset || 0) + (ia.byteOffset || 0), ibm0 = [];
-                for (let k = 0; k < 16; k++) ibm0.push(dv.getFloat32(base + k * 4, true));
-                m = mulMat4(W[sk.joints[0]], ibm0);
-            }
-            addBounds(nodes[ni].mesh, m);
+            const b = skinnedBounds(gltf, bin, W, ni);
+            if (!b) { addBounds(nodes[ni].mesh, W[ni]); return; }
+            for (let k = 0; k < 3; k++) { if (b.lo[k] < lo[k]) lo[k] = b.lo[k]; if (b.hi[k] > hi[k]) hi[k] = b.hi[k]; }
         });
         if (!isFinite(lo[0])) { warn('centre at origin: no mesh bounds, model not moved'); return; }
         const d = [-(lo[0] + hi[0]) / 2, -lo[1], -(lo[2] + hi[2]) / 2];
@@ -4144,7 +4259,7 @@
             nodes[rootIdx].children = [wi];
             targets = [wi];
         }
-        targets.forEach((k) => moveNode(nodes[k], o));
+        targets.forEach((k) => { if (nodes[k].skin === undefined) moveNode(nodes[k], o); });
         log(`centre at origin: moved by ${d.map((v) => v.toFixed(4)).join(', ')} (${size}), node offset (skinned, animated or shared meshes)`);
     }
 
@@ -4534,7 +4649,7 @@
                 }
 
                 const skelRootIdx = nodes.length;
-                nodes.push({ name: `skel_root_${mIdx}`, matrix: rig ? mulMat4(W_mesh, rig.invT) : W_mesh, children: [] });
+                nodes.push({ name: `${nodes[meshNodeIdx].name || 'mesh_' + mIdx} skeleton`, matrix: rig ? mulMat4(W_mesh, rig.invT) : W_mesh, children: [] });
 
                 const jointNodeIndices = [];
                 for (let ji = 0; ji < jointCount; ji++) {
@@ -5124,6 +5239,7 @@
 
             // The joined copy is the only one kept
             binChunks.length = 0;
+            if (CONFIG.DROP_HIDDEN_SKINS) binAll = dropHiddenSkins(gltf, binAll);
             if (CONFIG.SPLIT_LOOSE_PARTS) binAll = splitLooseParts(gltf, binAll);
             if (CONFIG.CENTRE_AT_ORIGIN) centreScene(gltf, binAll);
             flattenStaticScene(gltf);
@@ -5683,6 +5799,7 @@
         checkSetting(configDiv, 'EXPORT_ANNOTATIONS', 'set_annot', 'export annotations');
         checkSetting(configDiv, 'SPLIT_LOOSE_PARTS', 'set_split', 'split into loose parts');
         checkSetting(configDiv, 'CENTRE_AT_ORIGIN', 'set_centre', 'centre at origin');
+        checkSetting(configDiv, 'DROP_HIDDEN_SKINS', 'set_hidden', 'drop hidden parts');
         checkSetting(configDiv, 'VERTEX_COLOR_SRGB', 'set_vcolor', 'vertex color sRGB->linear');
         checkSetting(configDiv, 'FLAT_MR_FROM_VIEWER', 'set_flat_mr', 'flat metal/rough from viewer');
 

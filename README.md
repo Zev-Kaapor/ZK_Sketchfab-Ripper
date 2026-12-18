@@ -141,6 +141,7 @@ Click the gear icon in the panel. The settings are saved between visits, and hov
 | Export annotations | Off | Each annotation becomes an empty object named after its title, with its text and camera view in the node extras. |
 | Split into loose parts | Off | Joins the pieces the viewer cut and writes one object per connected part, named `mesh_0_part_01`, `mesh_0_part_02` and so on. |
 | Centre at origin | Off | Moves the model so the centre of its bounding box is at X = Z = 0 and its lowest point at Y = 0. |
+| Drop hidden parts | On | Leaves out skinned meshes the viewer keeps shrunk to a speck, such as the spare outfits and hairs of a character, together with their skeletons. Turn it off to export every skinned mesh. |
 | Vertex color sRGB>linear | On | Converts vertex colors to the color space that glTF uses. |
 | Flat metal/rough from viewer | On | Uses the metalness and roughness of the viewer for materials without textures. |
 | Export scale | 1 | Multiplies the size of the model, use 0.01 for a model in centimeters. |

@@ -31,6 +31,7 @@ python -m pytest tests
 | `test_equal_blocks_are_kept` | Equal blocks at different places all stay, and the same block drawn twice in one place becomes one mesh. |
 | `test_annotations` | On: one empty node with title, text and camera. Off: no request, no nodes. |
 | `test_matcap_and_atlas_do_not_wait` | The export does not wait for matcap or colour-atlas textures. |
+| `test_hidden_skins` | Skinned meshes the viewer shows 1000 times smaller are dropped with their skeleton and skin. A small part at the normal scale stays, and so does everything when all are hidden. Runs the skin passes with Node on a small GLB built in the test. |
 | `test_panel_fits_small_window` | On a short window the panel stays inside it and the settings scroll. |
 | `test_sandbox_leaves_viewer_alone` | In a sandboxed userscript manager the script does not patch the viewer, and the panel shows the sandbox message. |
 
