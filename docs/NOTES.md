@@ -138,8 +138,11 @@ ALL CLIPS, so use that before downloading with `'static'`.
 ### 13. Duplicate meshes
 The viewer re-instantiates meshes when WebGL contexts are recycled.
 `attachbody` merges by display name + vertex count. A mismatch in world
-position is logged. `CONFIG.DEDUPE_STRICT_WORLD` keeps both, but animated
-parents also move meshes, so it is off by default.
+position is logged. `CONFIG.DEDUPE_STRICT_WORLD` keeps both and is on by
+default: a model made of equal blocks (a voxel character) has many meshes with the
+same name, size and data at different places, and merging them lost whole blocks.
+The cost is a duplicate when the viewer re-instantiates a mesh while an animation
+moves its parent.
 
 ## Injection and export details
 

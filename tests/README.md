@@ -27,6 +27,8 @@ python -m pytest tests
 | `test_additive_opacity` | Additive opacity: alpha from the colour brightness, `BLEND`. |
 | `test_split_loose_parts` | On: pieces joined over the cut and split into parts. Off: unchanged. |
 | `test_centre_at_origin` | Bounds centred at X = Z = 0, lowest point at Y = 0, after the export scale. scene_root stays at 0. With and without split. |
+| `test_static_scene_is_flat` | A static model has every node straight in the scene and no parent nodes, so Blender draws no parent lines. |
+| `test_equal_blocks_are_kept` | Equal blocks at different places all stay, and the same block drawn twice in one place becomes one mesh. |
 | `test_annotations` | On: one empty node with title, text and camera. Off: no request, no nodes. |
 | `test_matcap_and_atlas_do_not_wait` | The export does not wait for matcap or colour-atlas textures. |
 | `test_panel_fits_small_window` | On a short window the panel stays inside it and the settings scroll. |

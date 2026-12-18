@@ -126,6 +126,24 @@ def test_additive_opacity(ripper, base_url):
     assert res['alpha']['corner'] < 10, 'black background is clear'
 
 
+# Equal blocks at different places are separate parts, the same block drawn again in place is one part
+BLOCKS_SCENE = f"""(away) => {{ {MK}
+  const root = {{_name:'Scene - RootModel', matrix:I, _parents:[]}};
+  const at = (x) => ({{_name:'cube', matrix:[1,0,0,0,0,1,0,0,0,0,1,0,x,0,0,1], _parents:[root]}});
+  const tri = [0,0,0, 1,0,0, 0,1,0];
+  window.attachbody(mk(tri, [0,1,2], at(0), {{_name:'cube'}}));
+  window.attachbody(mk(tri, [0,1,2], at(away), {{_name:'cube'}})); }}"""
+
+
+@pytest.mark.parametrize('away, parts', [(3, 2), (0, 1)])
+def test_equal_blocks_are_kept(ripper, away, parts):
+    r = ripper()
+    r.page.evaluate(BLOCKS_SCENE, away)
+    res = r.export()
+    ok(res, r)
+    assert len(res['gltf']['meshes']) == parts, 'equal blocks at other places stay, the same place merges'
+
+
 # Split into loose parts
 SPLIT_SCENE = f"""() => {{ {MK}
   const root = {{_name:'Scene - RootModel', matrix:I, _parents:[]}};
@@ -173,6 +191,18 @@ def test_centre_at_origin(ripper, split):
     m = root.get('matrix', [0] * 16)
     assert m[12:15] == [0, 0, 0], 'scene_root stays at the origin'
     assert any('baked into' in l for l in r.logs), 'static model: offset baked into the vertices'
+
+
+# A static model has no parent nodes, so Blender draws no parent lines to the origin
+def test_static_scene_is_flat(ripper):
+    r = ripper(config={'SPLIT_LOOSE_PARTS': True})
+    r.scene(SPLIT_SCENE)
+    res = r.export()
+    ok(res, r)
+    g = res['gltf']
+    assert sorted(g['scenes'][0]['nodes']) == list(range(len(g['nodes']))), 'every node sits straight in the scene'
+    assert not any(n.get('children') for n in g['nodes']), 'no node has children'
+    assert any('flat scene' in l for l in r.logs)
 
 
 # Annotations

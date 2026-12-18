@@ -114,8 +114,8 @@
         // rAF ticks to wait after seeking to a clip's start
         CLIP_SETTLE_FRAMES: 2,
 
-        // True: keep same-name meshes at different positions
-        DEDUPE_STRICT_WORLD: false,
+        // True: keep same-name meshes at different positions, models made of equal blocks lose parts otherwise
+        DEDUPE_STRICT_WORLD: true,
 
         // Joint rest pose: 'clip0' (first frame of first clip) or 'static' (viewer's Static Pose)
         REST_POSE_SOURCE: 'clip0',
@@ -168,6 +168,8 @@
             if (!saved) return;
             const parsed = JSON.parse(saved);
             for (let k in parsed) {
+                // Not in the panel, so an old saved value must not override the default
+                if (k === 'DEDUPE_STRICT_WORLD') continue;
                 if (parsed.hasOwnProperty(k) && CONFIG.hasOwnProperty(k)
                     && typeof parsed[k] === typeof CONFIG[k]
                     && (typeof parsed[k] !== 'number' || isFinite(parsed[k]))) {
@@ -4114,6 +4116,43 @@
         log(`centre at origin: moved by ${d.map((v) => v.toFixed(4)).join(', ')} (${size}), node offset (skinned, animated or shared meshes)`);
     }
 
+    // Puts every mesh and empty leaf node straight in the scene with its world matrix, so Blender draws no parent lines
+    function flattenStaticScene(gltf) {
+        if ((gltf.skins && gltf.skins.length) || (gltf.animations && gltf.animations.length)) return;
+        const nodes = gltf.nodes, sc = gltf.scenes[gltf.scene || 0];
+        if (!nodes.some((n) => n.children && n.children.length)) return;
+        const localMat = (n) => n.matrix || composeTRS({
+            translation: n.translation || [0, 0, 0], rotation: n.rotation || [0, 0, 0, 1], scale: n.scale || [1, 1, 1] });
+        const W = {}, keep = [];
+        const visit = (ni, parentW, depth) => {
+            const n = nodes[ni];
+            if (!n || depth > 256 || W[ni]) return;
+            W[ni] = mulMat4(parentW, localMat(n));
+            if (n.mesh !== undefined || !(n.children && n.children.length)) keep.push(ni);
+            (n.children || []).forEach((c) => visit(c, W[ni], depth + 1));
+        };
+        sc.nodes.forEach((r) => visit(r, identityMat4(), 0));
+
+        // A matrix with shear cannot be a glTF node, so such a model keeps its hierarchy
+        const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+        const sheared = keep.some((ni) => {
+            const m = W[ni], c = [[m[0], m[1], m[2]], [m[4], m[5], m[6]], [m[8], m[9], m[10]]];
+            return [[0, 1], [0, 2], [1, 2]].some(([a, b]) => Math.abs(dot(c[a], c[b])) > 1e-4 * Math.sqrt(dot(c[a], c[a]) * dot(c[b], c[b])));
+        });
+        if (sheared) { warn('flat scene: a node would need shear, the hierarchy is kept'); return; }
+        const keepSet = new Set(keep);
+        const drop = new Set(nodes.map((_, i) => i).filter((i) => !keepSet.has(i)));
+        keep.forEach((ni) => {
+            const n = nodes[ni];
+            n.matrix = W[ni].slice();
+            delete n.translation; delete n.rotation; delete n.scale; delete n.children;
+            if (n.matrix.every((v, i) => v === (i % 5 === 0 ? 1 : 0))) delete n.matrix;
+        });
+        sc.nodes = keep.slice();
+        dropGltfNodes(gltf, drop);
+        log(`flat scene: ${keep.length} nodes in the scene, ${drop.size} parent nodes removed`);
+    }
+
     // Builds the glTF and the GLB from the captured meshes, skipGlb leaves the GLB container out for the FBX path
     function _downloadGLBSync(skipGlb) {
         try {
@@ -5040,6 +5079,7 @@
             binChunks.length = 0;
             if (CONFIG.SPLIT_LOOSE_PARTS) binAll = splitLooseParts(gltf, binAll);
             if (CONFIG.CENTRE_AT_ORIGIN) centreScene(gltf, binAll);
+            flattenStaticScene(gltf);
             const modelName = modelBaseName().replace(/[\\\/:*?"<>|]/g, '_') || 'model';
             if (skipGlb) return { glb: null, gltf, bin: binAll, zipTex, modelName };
 
