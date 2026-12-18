@@ -4041,25 +4041,42 @@
         // Node -> world matrix, node -> parent world matrix
         const W = {}, P = {};
         const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
-        const meshUse = {};
+        const meshUse = {}, skinnedNodes = [];
+
+        // Adds the bounding box of a mesh, placed by the matrix m, to the scene bounds
+        const addBounds = (meshIdx, m) => meshes[meshIdx].primitives.forEach((pr) => {
+            const a = accs[pr.attributes && pr.attributes.POSITION];
+            if (!a || !a.min || !a.max) return;
+            for (let c = 0; c < 8; c++) {
+                const p = xf(m, [c & 1 ? a.max[0] : a.min[0], c & 2 ? a.max[1] : a.min[1], c & 4 ? a.max[2] : a.min[2]]);
+                for (let k = 0; k < 3; k++) { if (p[k] < lo[k]) lo[k] = p[k]; if (p[k] > hi[k]) hi[k] = p[k]; }
+            }
+        });
         const visit = (ni, parentW, depth) => {
             const n = nodes[ni];
             if (!n || depth > 256 || W[ni]) return;
             P[ni] = parentW; W[ni] = mulMat4(parentW, localMat(n));
             if (n.mesh !== undefined && meshes[n.mesh]) {
                 meshUse[n.mesh] = (meshUse[n.mesh] || 0) + 1;
-                meshes[n.mesh].primitives.forEach((pr) => {
-                    const a = accs[pr.attributes && pr.attributes.POSITION];
-                    if (!a || !a.min || !a.max) return;
-                    for (let c = 0; c < 8; c++) {
-                        const p = xf(W[ni], [c & 1 ? a.max[0] : a.min[0], c & 2 ? a.max[1] : a.min[1], c & 4 ? a.max[2] : a.min[2]]);
-                        for (let k = 0; k < 3; k++) { if (p[k] < lo[k]) lo[k] = p[k]; if (p[k] > hi[k]) hi[k] = p[k]; }
-                    }
-                });
+                if (n.skin !== undefined) skinnedNodes.push(ni);
+                else addBounds(n.mesh, W[ni]);
             }
             (n.children || []).forEach((c) => visit(c, W[ni], depth + 1));
         };
         visit(rootIdx, identityMat4(), 0);
+
+        // A skinned mesh is placed by its skeleton, not by its node, so it is measured with the bind pose of its first joint
+        skinnedNodes.forEach((ni) => {
+            const sk = gltf.skins && gltf.skins[nodes[ni].skin], ia = sk && accs[sk.inverseBindMatrices];
+            let m = W[ni];
+            if (sk && W[sk.joints[0]] && ia && ia.bufferView !== undefined) {
+                const bv = gltf.bufferViews[ia.bufferView], dv = new DataView(bin.buffer, bin.byteOffset, bin.byteLength);
+                const base = (bv.byteOffset || 0) + (ia.byteOffset || 0), ibm0 = [];
+                for (let k = 0; k < 16; k++) ibm0.push(dv.getFloat32(base + k * 4, true));
+                m = mulMat4(W[sk.joints[0]], ibm0);
+            }
+            addBounds(nodes[ni].mesh, m);
+        });
         if (!isFinite(lo[0])) { warn('centre at origin: no mesh bounds, model not moved'); return; }
         const d = [-(lo[0] + hi[0]) / 2, -lo[1], -(lo[2] + hi[2]) / 2];
         const size = `size ${(hi[0] - lo[0]).toFixed(4)} x ${(hi[1] - lo[1]).toFixed(4)} x ${(hi[2] - lo[2]).toFixed(4)}`;

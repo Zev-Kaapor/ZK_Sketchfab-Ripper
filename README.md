@@ -225,6 +225,13 @@ The export tests run on mock viewer data, without Sketchfab, see [`tests/README.
   <br/><br/>
 </details>
 
+<details>
+  <summary><b>Blender shows big spheres on a rigged model.</b></summary>
+  <br/>
+  The glTF importer of Blender draws a sphere on every bone, and adds sphere objects to a hidden collection called glTF_not_exported. Turn on <b>Disable Bone Shape</b> in the import options. The skeleton and the animations stay the same.
+  <br/><br/>
+</details>
+
 <br/>
 
 <div align="center">
