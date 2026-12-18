@@ -2165,8 +2165,8 @@
         const act = activeClipUids(mgr);
         if (act.length !== 1) return false;
         const inst = mgr._instanceAnimations[act[0]];
-        if (!inst || !(inst.duration > 0)) return false;
-        const def = { uid: act[0], name: inst.name || act[0], duration: inst.duration };
+        if (!inst) return false;
+        const def = { uid: act[0], name: inst.name || act[0], duration: inst.duration > 0 ? inst.duration : 0 };
         window.animationRecording = true;
         window.autoRecordActive = true;
         window.clipCancel = false;
@@ -2323,10 +2323,25 @@
         next();
     }
 
+    // Length given to a pose clip, the clip has none, so its single snapshot is stored as two equal keys this far apart
+    const POSE_CLIP_SECONDS = 1 / 30;
+
     // Records one clip in real time, from its start to its end, and calls cb with the frames
     function recordClipRealtime(mgr, def, base, cb) {
         mgr.setSeekTime(base);
         if (mgr._pause) mgr.togglePause();
+
+        // A pose clip has duration 0: one snapshot after it settles is kept, so it exports as a pose
+        if (!(def.duration > 0)) {
+            waitFrames(CONFIG.CLIP_SETTLE_FRAMES, () => {
+                try {
+                    const snap = snapshotFrame();
+                    log(`clip ${def.name}: pose clip, one snapshot kept`);
+                    cb([{ time: 0, meshes: snap.meshes }, { time: POSE_CLIP_SECONDS, meshes: snap.meshes }]);
+                } catch (e) { err(`pose clip ${def.name}`, e.message); cb([]); }
+            });
+            return;
+        }
 
         // Frame times are clip time: simulation time times the playback speed stays continuous, with a wall-clock fallback
         const speedNow = () => {
@@ -4979,6 +4994,21 @@
                             + tr.times.length + ' frames');
                     } else {
                         noMotion.push(tr.name);
+
+                        // Which recorded values change between the first and middle frame, to explain a clip without motion
+                        const fa = tr.frames[0].meshes, fb = tr.frames[tr.frames.length >> 1].meshes;
+                        const differs = (a, b) => {
+                            if (!a || !b || a.length !== b.length) return false;
+                            for (let q = 0; q < a.length; q++) if (Math.abs(a[q] - b[q]) > 1e-5) return true;
+                            return false;
+                        };
+                        let nPal = 0, nPalVar = 0, nWorldVar = 0;
+                        fa.forEach((m, q) => {
+                            if (m.palette) nPal++;
+                            if (fb[q] && differs(m.palette, fb[q].palette)) nPalVar++;
+                            if (fb[q] && differs(m.world, fb[q].world)) nWorldVar++;
+                        });
+                        log(`no motion in "${tr.name}": ${fa.length} meshes, ${nPal} with a palette, ${nPalVar} palettes and ${nWorldVar} world matrices change`);
                     }
                 });
                 if (noMotion.length) log(`clips without motion, not exported (${noMotion.length}): ${noMotion.join(', ')}`);
